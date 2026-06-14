@@ -20,8 +20,8 @@ return new class extends Migration
             $table->foreignId('assigned_by_id')->nullable()->constrained('users')->nullOnDelete();
             $table->boolean('is_active')->default(true)->index();
             $table->timestamps();
-            $table->unique(['user_id', 'role_id', 'institute_id', 'branch_id',], 'unique_role_assignment');
-            
+            $table->unique(['user_id', 'role_id', 'institute_id', 'branch_id'], 'unique_role_assignment');
+
             $table->index('user_id');
             $table->index('role_id');
             $table->index(['institute_id', 'branch_id']);

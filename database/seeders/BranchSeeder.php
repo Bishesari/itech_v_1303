@@ -6,7 +6,6 @@ use App\Models\Branch;
 use App\Models\City;
 use App\Models\Institute;
 use App\Models\Province;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class BranchSeeder extends Seeder

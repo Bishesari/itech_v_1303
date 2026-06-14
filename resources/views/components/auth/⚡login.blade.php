@@ -59,9 +59,7 @@ new class extends Component
 
     session()->regenerate();
 
-    RateLimiter::clear($key);
-
-    $user->update([
+    RateLimiter::clear($key);    $user->update([
         'last_login_at' => now(),
     ]);
 
