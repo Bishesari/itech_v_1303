@@ -1,7 +1,11 @@
 <?php
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Livewire\Component;
-new class extends Component
-{
+
+new class extends Component {
     public string $user_name = '';
     public string $password = '';
     public bool $remember = false;
@@ -9,61 +13,62 @@ new class extends Component
     public function login(): void
     {
         $this->validate([
-        'user_name' => ['required', 'string', 'max:25'],
-        'password' => ['required', 'string'],
+            'user_name' => ['required', 'string', 'max:25'],
+            'password' => ['required', 'string'],
         ]);
-        
-        $key = sprintf('login:%s:%s',Str::lower($this->user_name), request()->ip());
+
+        $key = sprintf('login:%s:%s', Str::lower($this->user_name), request()->ip());
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
             $this->addError(
                 'user_name', "تعداد تلاش‌های ناموفق زیاد است. {$seconds} ثانیه دیگر تلاش کنید."
             );
-        return;
-    }
+            return;
+        }
 
-    $credentials = [
-        'user_name' => $this->user_name,
-        'password' => $this->password,
+        $credentials = [
+            'user_name' => $this->user_name,
+            'password' => $this->password,
         ];
 
-    if (! Auth::attempt($credentials, $this->remember)) {
+        if (!Auth::attempt($credentials, $this->remember)) {
 
-        RateLimiter::hit($key, 60);
+            RateLimiter::hit($key, 60);
 
-        $this->addError(
-            'password',
-            'نام کاربری یا رمز عبور اشتباه است.'
-        );
+            $this->addError(
+                'password',
+                'نام کاربری یا رمز عبور اشتباه است.'
+            );
 
-        return;
-    }
+            return;
+        }
 
-    $user = Auth::user();
+        $user = Auth::user();
 
-    if (! $user->is_active) {
+        if (!$user->is_active) {
 
-        Auth::logout();
+            Auth::logout();
 
-        session()->invalidate();
-        session()->regenerateToken();
+            session()->invalidate();
+            session()->regenerateToken();
 
-        $this->addError(
-            'user_name',
-            'حساب کاربری شما غیرفعال شده است.'
-        );
+            $this->addError(
+                'user_name',
+                'حساب کاربری شما غیرفعال شده است.'
+            );
 
-        return;
-    }
+            return;
+        }
 
-    session()->regenerate();
+        session()->regenerate();
 
-    RateLimiter::clear($key);    $user->update([
-        'last_login_at' => now(),
-    ]);
+        RateLimiter::clear($key);
+        $user->update([
+            'last_login_at' => now(),
+        ]);
 
-    $this->redirectRoute('select-role', navigate: true);
+        $this->redirectRoute('select-role', navigate: true);
     }
 };
 ?>
@@ -86,9 +91,9 @@ new class extends Component
                 <flux:checkbox wire:model="remember" class="cursor-pointer"/>
                 <flux:label class="cursor-pointer">{{__('بخاطرسپاری')}}</flux:label>
             </flux:field>
-{{--            <flux:link class="text-sm" :href="route('forgotten.password')" wire:navigate tabindex="-1">--}}
-{{--                {{ __('ریست کلمه عبور') }}--}}
-{{--            </flux:link>--}}
+            {{--            <flux:link class="text-sm" :href="route('forgotten.password')" wire:navigate tabindex="-1">--}}
+            {{--                {{ __('ریست کلمه عبور') }}--}}
+            {{--            </flux:link>--}}
         </div>
 
         <div class="flex items-center justify-end">
@@ -99,22 +104,22 @@ new class extends Component
         </div>
     </form>
 
-   
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400 mt-4">
-            <span>{{ __('حساب کاربری ندارید؟') }}</span>
-            <flux:modal.trigger name="register">
-                <flux:button variant="ghost" icon:trailing="arrow-up-left"
-                             x-on:click="$flux.modal('login').close()" size="sm"
-                             class="cursor-pointer">{{ __('ثبت نام کنید.') }}</flux:button>
-            </flux:modal.trigger>
-        </div>
-  
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400 mt-4">
-            <span>{{ __('حساب کاربری ندارید؟') }}</span>
-            <flux:button :href="route('register')" wire:navigate variant="ghost" icon:trailing="arrow-up-left" size="sm"
-                         class="cursor-pointer">{{ __('ثبت نام کنید.') }}
-            </flux:button>
-        </div>
-   
+
+    <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400 mt-4">
+        <span>{{ __('حساب کاربری ندارید؟') }}</span>
+        <flux:modal.trigger name="register">
+            <flux:button variant="ghost" icon:trailing="arrow-up-left"
+                         x-on:click="$flux.modal('login').close()" size="sm"
+                         class="cursor-pointer">{{ __('ثبت نام کنید.') }}</flux:button>
+        </flux:modal.trigger>
+    </div>
+
+    <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400 mt-4">
+        <span>{{ __('حساب کاربری ندارید؟') }}</span>
+        <flux:button :href="route('register')" wire:navigate variant="ghost" icon:trailing="arrow-up-left" size="sm"
+                     class="cursor-pointer">{{ __('ثبت نام کنید.') }}
+        </flux:button>
+    </div>
+
 
 </div>
